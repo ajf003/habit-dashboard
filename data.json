@@ -1543,6 +1543,17 @@
         "2026-11-25",
         "2026-11-29"
       ]
+    },
+    {
+      "id": "daily-vitamins",
+      "name": "Daily Vitamins",
+      "startDate": "2026-12-01",
+      "completeThrough": "2026-12-01",
+      "streakStartDate": "2026-12-01",
+      "missedDates": [],
+      "completedDates": [
+        "2026-12-01"
+      ]
     }
   ],
   "monthlyHabits": [
