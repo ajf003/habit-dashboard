@@ -268,7 +268,8 @@ function trackingSummary(h,data) {
     const sepWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-09"));
     const octWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-10"));
     const novWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-11"));
-    return "Walk "+pct("Walk")+"%<br><span class=\"movement-split\">Avg walk: Aug "+avgMiles(augWalks)+" mi · Sep "+avgMiles(sepWalks)+" mi · Oct "+avgMiles(octWalks)+" mi · Nov "+avgMiles(novWalks)+" mi · Overall "+avgMiles(walksWithMiles)+" mi</span><br>Strength "+strengthPct+"% <span class=\"movement-split\">(Lower "+lowerPct+"% / Upper "+upperPct+"%)</span><br>Spin "+pct("Spin")+"% · Run "+pct("Run")+"%<br>Core "+pct("Core")+"% · HIIT "+pct("HIIT")+"% · Pickleball "+pct("Pickleball")+"%";
+    const decWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-12"));
+    return "Walk "+pct("Walk")+"%<br><span class=\"movement-split\">Avg walk: Aug "+avgMiles(augWalks)+" mi · Sep "+avgMiles(sepWalks)+" mi · Oct "+avgMiles(octWalks)+" mi · Nov "+avgMiles(novWalks)+" mi · Dec "+avgMiles(decWalks)+" mi · Overall "+avgMiles(walksWithMiles)+" mi</span><br>Strength "+strengthPct+"% <span class=\"movement-split\">(Lower "+lowerPct+"% / Upper "+upperPct+"%)</span><br>Spin "+pct("Spin")+"% · Run "+pct("Run")+"%<br>Core "+pct("Core")+"% · HIIT "+pct("HIIT")+"% · Pickleball "+pct("Pickleball")+"%";
   }
   return entries.length ? entries.length+"x this month" : "No entries yet";
 }
