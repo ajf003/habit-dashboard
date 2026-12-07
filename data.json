@@ -2086,6 +2086,17 @@
         "2026-12-04",
         "2026-12-05"
       ]
+    },
+    {
+      "id": "mass",
+      "name": "Mass",
+      "targetPerWeek": 1,
+      "weekStartsOn": "sunday",
+      "startDate": "2026-12-06",
+      "completedDates": [
+        "2026-12-06"
+      ],
+      "missedDates": []
     }
   ],
   "trackingItems": [
