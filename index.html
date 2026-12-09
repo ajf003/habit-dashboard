@@ -156,13 +156,17 @@ function startOfWeekSunday(date) {
   d.setDate(d.getDate()-d.getDay());
   return d;
 }
+function weeklyTarget(h, weekStart) {
+  const end=new Date(weekStart); end.setDate(end.getDate()+6);
+  return (h.targetPerWeek||1)+(h.holyDaysOfObligation||[]).map(parseISO).filter(d=>d>=weekStart && d<=end && d.getDay()!==0).length;
+}
 function weeklyInfo(h,data) {
   const asOf=parseISO(data.lastUpdated);
   const weekStart=startOfWeekSunday(asOf);
   const weekEnd=new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
   const dates=(h.completedDates||[]).map(parseISO);
   const count=dates.filter(d=>d>=weekStart && d<=weekEnd).length;
-  const target=h.targetPerWeek||1;
+  const target=weeklyTarget(h,weekStart);
   let streak=0;
   let cursor=new Date(weekStart);
   if(count>=target) {
@@ -172,7 +176,7 @@ function weeklyInfo(h,data) {
   while(cursor >= parseISO(h.startDate)) {
     const end=new Date(cursor); end.setDate(end.getDate()+6);
     const n=dates.filter(d=>d>=cursor && d<=end).length;
-    if(n<target) break;
+    if(n<weeklyTarget(h,cursor)) break;
     streak++;
     cursor.setDate(cursor.getDate()-7);
   }
@@ -376,7 +380,6 @@ async function render() {
       row.appendChild(label);
 
       const completed=(h.completedDates||[]).map(parseISO);
-      const target=h.targetPerWeek||1;
       for(let m=1;m<=12;m++) for(let d=1;d<=daysInMonth(year,m);d++) {
         const dateObj=new Date(year,m-1,d);
         const date=isoDate(year,m,d);
@@ -389,7 +392,7 @@ async function render() {
           const n=completed.filter(x=>x>=ws && x<=we).length;
           // Always show actual completion dates; if the weekly target was met,
           // also color the rest of that successful week.
-          if(isActualCompletion || n>=target) cell.style.background=data.monthColors[String(m).padStart(2,"0")] || FALLBACK;
+          if(isActualCompletion || n>=weeklyTarget(h,ws)) cell.style.background=data.monthColors[String(m).padStart(2,"0")] || FALLBACK;
           else if(date > data.lastUpdated) cell.classList.add("future");
         }
         row.appendChild(cell);
