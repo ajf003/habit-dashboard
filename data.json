@@ -2133,7 +2133,8 @@
       "weekStartsOn": "sunday",
       "startDate": "2026-12-06",
       "completedDates": [
-        "2026-12-06"
+        "2026-12-06",
+        "2026-12-08"
       ],
       "missedDates": [
         "2026-12-07"
