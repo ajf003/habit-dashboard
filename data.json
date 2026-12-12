@@ -3794,7 +3794,8 @@
         },
         {
           "date": "2026-12-11",
-          "value": "Spin"
+          "value": "Spin",
+          "minutes": 20
         }
       ],
       "reportedDates": [
