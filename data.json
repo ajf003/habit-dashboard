@@ -3067,7 +3067,8 @@
         },
         {
           "date": "2026-12-20",
-          "value": "Down"
+          "value": "Down",
+          "note": "Hat"
         }
       ],
       "reportedDates": [
