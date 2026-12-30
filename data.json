@@ -4360,7 +4360,8 @@
         },
         {
           "date": "2026-12-29",
-          "value": "Low Impact"
+          "value": "Low Impact HIIT",
+          "minutes": 20
         }
       ],
       "reportedDates": [
