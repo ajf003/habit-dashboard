@@ -4323,7 +4323,8 @@
         },
         {
           "date": "2026-12-25",
-          "value": "Full Body Bodyweight Strength"
+          "value": "Full Body Bodyweight Strength",
+          "minutes": 20
         }
       ],
       "reportedDates": [
