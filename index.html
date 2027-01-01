@@ -20,13 +20,14 @@ h1{font:400 28px Georgia,serif;letter-spacing:.08em;margin:0} p{margin:0;color:v
 .weekly-wrap{margin:8px 0 2px 0;display:flex;flex-direction:column;gap:7px}.weekly-item{padding-left:0}.weekly-item{display:flex;align-items:center;gap:9px;font-size:11px;position:sticky;left:0;z-index:2;background:var(--card);width:fit-content;padding-right:10px}.weekly-item b{min-width:110px}.weekly-dots{display:flex;gap:5px}.weekly-dot{width:11px;height:11px;border:1.5px solid var(--line);border-radius:50%;background:transparent}.weekly-count,.weekly-streak{font-size:10px;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:9px;font-size:10px;color:var(--muted)} .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 @media(max-width:600px){main{padding:10px 7px}h1{font-size:22px}.header-subrow{align-items:baseline}.header-meta strong{font-size:11px}}
 .label .movement-summary,.label .movement-summary *{font-size:10px;font-weight:400;line-height:1.3;-webkit-text-size-adjust:none;text-size-adjust:none}.label .movement-summary{white-space:normal;min-width:0;max-width:100%;overflow-wrap:break-word}
+.focus-panel{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px}.focus-panel h2{font:400 21px Georgia;margin:0 0 12px}.focus-panel h3{font-size:13px;letter-spacing:.08em;margin:18px 0 8px}.focus-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.focus-head select{font:inherit;padding:5px}.focus-grid{display:grid;gap:14px;max-width:640px}.focus-mini{min-width:0;text-align:center;font-size:11px}.focus-mini svg{display:block;width:100%;max-width:190px;margin:6px auto}.focus-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:640px}.focus-banner b{text-align:center;padding:8px;border-radius:4px;color:#242424;font-size:12px}.work-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:640px}.work-cell{min-height:42px;border:1px solid var(--line);border-radius:4px;padding:4px;font-size:11px;color:#242424;cursor:pointer}.work-cell:focus{outline:2px solid #555}.work-label{text-align:center;font-size:10px;color:var(--muted)}.work-detail{font-size:12px;margin-top:10px;min-height:20px}
 </style>
 </head>
 <body>
 <main>
 <header><h1>2027 · HABIT TRACKER</h1><div class="header-subrow"><p>Year at a glance</p><div class="header-meta"><strong id="dashboardDate"></strong></div></div></header>
 <div class="card"><div class="tracker" id="tracker"><p>Loading habit data…</p></div></div>
-<div class="legend" id="legend"></div>
+<div class="legend" id="legend"></div><section class="focus-panel"><div class="focus-head"><h2>3–2–1 Focus Tracker</h2><select id="focusMonth" aria-label="Focus month"></select></div><div id="focusContent"></div></section><section class="focus-panel"><div class="focus-head"><h2>Workout Calendar</h2><select id="workMonth" aria-label="Workout month"></select></div><div id="workContent"></div><div id="workDetail" class="work-detail" aria-live="polite"></div></section>
 <section style="margin-top:24px;background:white;border:1px solid var(--line);border-radius:15px;padding:16px"><h2 style="font:400 21px Georgia;margin:0 0 12px">Rate My Day · Year in Pixels</h2><div id="ratingStats" style="font-size:12px;margin-bottom:12px"></div><div id="ratings" style="display:grid;grid-template-columns:24px repeat(12,minmax(17px,1fr));gap:3px;max-width:520px;font-size:10px;text-align:center"></div><div id="ratingLegend" class="legend"></div></section><details style="margin-top:24px"><summary style="cursor:pointer;font-weight:600">2026 · Habit Tracker Archive</summary><p style="margin:8px 0"><a href="./2026.html">Open full 2026 dashboard</a></p><iframe title="2026 habit tracker archive" src="./2026.html" loading="lazy" style="width:100%;height:1500px;border:0"></iframe></details></main>
 
 <script>
@@ -295,6 +296,29 @@ function renderRatings(data) {
  document.getElementById("ratingStats").textContent=vals.length?"Annual average: "+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2)+" / 5 · "+vals.filter(n=>n===5).length+" five-star days · "+vals.length+" rated":"No days rated yet";
  const legend=document.getElementById("ratingLegend");legend.innerHTML=colors.map((c,i)=>'<span><i style="background:'+c+'"></i>'+ (i?i+" ★":"Pending")+'</span>').join("");
 }
+
+function setupExtraCalendars(data){
+ const year=data.year, current=Math.max(1,Math.min(12,Number(easternTodayISO().slice(5,7))));
+ const all=[...data.dailyHabits,...data.weeklyGoals,...data.monthlyHabits,...data.trackingItems];
+ const find=id=>all.find(h=>h.id===id);
+ const done=(h,date)=>h&&(data.dailyHabits.includes(h)?isDailyComplete(h,date):(h.completedDates||[]).includes(date)||(h.entries||[]).some(e=>e.date===date));
+ function select(id,draw){const s=document.getElementById(id);s.replaceChildren();for(let m=1;m<=12;m++){const o=document.createElement("option");o.value=m;o.textContent=MONTHS[m-1]+" "+year;s.append(o);}s.value=current;s.onchange=()=>draw(Number(s.value));draw(current);}
+ function mini(id,mode,m,color){
+  const h=find(id), n=daysInMonth(year,m), offset=new Date(year,m-1,1).getDay(), rows=Math.ceil((offset+n)/7);
+  const dates=Array.from({length:n},(_,i)=>isoDate(year,m,i+1));
+  const completed=dates.map(date=>done(h,date));
+  let svg='<svg viewBox="0 0 142 '+(rows*20+2)+'" role="img" aria-label="'+(h?.name||id)+' calendar">';
+  for(let i=0;i<n;i++){const k=i+offset,x=1+k%7*20,y=1+Math.floor(k/7)*20;svg+='<rect x="'+x+'" y="'+y+'" width="20" height="20" fill="'+(completed[i]?color:'none')+'" stroke="currentColor" stroke-width=".65"><title>'+dates[i]+(completed[i]?' completed':'')+'</title></rect>';}
+  let monthDone=false,weekDone=false;
+  for(let i=0;i<n;i++){const k=i+offset;if(k%7===0)weekDone=false;const line=mode==="monthly"?monthDone:mode==="weekly"?weekDone:false;if(line&&!completed[i]){const x=1+k%7*20,y=11+Math.floor(k/7)*20;svg+='<path d="M'+x+' '+y+'h20" stroke="'+color+'" stroke-width="3"/>';}if(completed[i]){monthDone=true;weekDone=true;}}
+  return '<div class="focus-mini"><b>'+(id==="watched-movie"?"Watch Movie":h?.name||id)+'</b>'+svg+'</svg></div>';
+ }
+ select("focusMonth",m=>{const key=isoDate(year,m,1).slice(0,7),color=data.monthColors[key.slice(5)]||FALLBACK,f=(data.focusMonths||{})[key],root=document.getElementById("focusContent");if(!f){root.textContent="No focus goals selected for this month yet.";return;}root.innerHTML='<div class="focus-banner">'+["THREE","TWO","ONE"].map(s=>'<b style="background:'+color+'">'+s+'</b>').join("")+'</div>'+["daily","weekly","monthly"].map((mode,i)=>'<h3>'+mode.toUpperCase()+'</h3><div class="focus-grid" style="grid-template-columns:repeat('+[3,2,1][i]+',minmax(0,1fr))">'+(f[mode]||[]).map(id=>mini(id,mode,m,color)).join("")+'</div>').join("");});
+ const palette={"Walk":"#9bc5a0","Spin":"#70b6e8","Run":"#a28ad4","Lower Body":"#f3b16c","Upper Body":"#e78da9","Core":"#e9d47e","Full Body":"#64b8b0","HIIT":"#e88b78","Other":"#a5a5a5"};
+ function categories(v){const out=[];for(const t of [v].flat()){const s=String(t||"").toLowerCase();const hits=[["Walk",/walk/],["Spin",/spin|peloton/],["Run",/run/],["Lower Body",/lower|legs/],["Upper Body",/upper|arms|chest|shoulder/],["Core",/core|abs/],["Full Body",/full.body/],["HIIT",/hiit/]].filter(x=>x[1].test(s)).map(x=>x[0]);out.push(...(hits.length?hits:["Other"]));}return [...new Set(out)];}
+ select("workMonth",m=>{const root=document.getElementById("workContent"),detail=document.getElementById("workDetail");root.replaceChildren();detail.textContent="Select a date to see workout details.";const entries=(find("movement-type")?.entries||[]).filter(e=>e.date.startsWith(isoDate(year,m,1).slice(0,7)));const stats=document.createElement("p");stats.style.marginBottom="12px";stats.textContent=new Set(entries.map(e=>e.date)).size+" workout days · "+Math.round(entries.reduce((s,e)=>s+(Number(e.minutes)||0),0))+" recorded minutes · "+entries.filter(e=>categories(e.value).includes("Walk")).reduce((s,e)=>s+(Number(e.miles)||0),0).toFixed(2)+" recorded walking miles";root.append(stats);const grid=document.createElement("div");grid.className="work-grid";for(const day of ["S","M","T","W","T","F","S"]){const el=document.createElement("div");el.className="work-label";el.textContent=day;grid.append(el);}for(let i=0;i<new Date(year,m-1,1).getDay();i++)grid.append(document.createElement("div"));for(let i=1;i<=daysInMonth(year,m);i++){const date=isoDate(year,m,i),es=entries.filter(e=>e.date===date),types=[...new Set(es.flatMap(e=>categories(e.value)))],b=document.createElement("button");b.className="work-cell";b.textContent=i;b.setAttribute("aria-label",date+(types.length?": "+types.join(", "):": no workout recorded"));if(types.length)b.style.background=types.length===1?palette[types[0]]:"linear-gradient(90deg,"+types.map((t,j)=>palette[t]+" "+(j*100/types.length)+"% "+((j+1)*100/types.length)+"%").join(",")+")";else b.style.background="transparent";b.onclick=()=>{detail.textContent=date+" · "+(es.length?es.map(e=>[ [e.value].flat().join(" + "),e.minutes?Math.round(e.minutes*10)/10+" min":"",e.miles?e.miles+" mi":"",e.note||""].filter(Boolean).join(" · ")).join("; "):"No workout recorded");};grid.append(b);}root.append(grid);const legend=document.createElement("div");legend.className="legend";legend.innerHTML=Object.entries(palette).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join("");root.append(legend);});
+}
+
 async function render() {
   const res = await fetch("./data.json?ts="+Date.now(), {cache:"no-store"});
   if(!res.ok) throw new Error("Could not load data.json");
@@ -493,6 +517,7 @@ async function render() {
   }
 
   renderRatings(data);
+  setupExtraCalendars(data);
   const legend=document.getElementById("legend"); legend.innerHTML="";
   for(let m=1;m<=12;m++) {
     const c=data.monthColors[String(m).padStart(2,"0")];
