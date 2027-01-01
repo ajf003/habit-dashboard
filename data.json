@@ -207,6 +207,14 @@
       ]
     },
     {
+      "id": "wordle",
+      "name": "Wordle",
+      "startDate": "2027-01-01",
+      "completeThrough": null,
+      "completedDates": [],
+      "missedDates": []
+    },
+    {
       "id": "pray",
       "name": "Pray",
       "startDate": "2027-01-01",
