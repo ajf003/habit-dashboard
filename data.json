@@ -6148,5 +6148,7 @@
     }
   },
   "movieJournal": [],
-  "podcastJournal": []
+  "podcastJournal": [],
+  "songJournal": [],
+  "albumJournal": []
 }
