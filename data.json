@@ -4388,7 +4388,8 @@
         {
           "date": "2026-12-30",
           "value": "Upper Body Strength",
-          "note": "Triceps, shoulders, biceps"
+          "note": "Triceps, shoulders, biceps",
+          "minutes": 20
         }
       ],
       "reportedDates": [
