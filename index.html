@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2026 Habit Tracker</title>
+<title>2027 Habit Tracker</title>
 <style>
 :root{--bg:#f7f6f3;--card:#fff;--ink:#242424;--muted:#77736d;--line:#dedbd5;--empty:#eceae5}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -24,10 +24,10 @@ h1{font:400 28px Georgia,serif;letter-spacing:.08em;margin:0} p{margin:0;color:v
 </head>
 <body>
 <main>
-<header><h1>2026 · HABIT TRACKER</h1><div class="header-subrow"><p>Year at a glance</p><div class="header-meta"><strong id="dashboardDate"></strong></div></div></header>
+<header><h1>2027 · HABIT TRACKER</h1><div class="header-subrow"><p>Year at a glance</p><div class="header-meta"><strong id="dashboardDate"></strong></div></div></header>
 <div class="card"><div class="tracker" id="tracker"><p>Loading habit data…</p></div></div>
 <div class="legend" id="legend"></div>
-</main>
+<section style="margin-top:24px;background:white;border:1px solid var(--line);border-radius:15px;padding:16px"><h2 style="font:400 21px Georgia;margin:0 0 12px">Rate My Day · Year in Pixels</h2><div id="ratingStats" style="font-size:12px;margin-bottom:12px"></div><div id="ratings" style="display:grid;grid-template-columns:24px repeat(12,minmax(17px,1fr));gap:3px;max-width:520px;font-size:10px;text-align:center"></div><div id="ratingLegend" class="legend"></div></section><details style="margin-top:24px"><summary style="cursor:pointer;font-weight:600">2026 · Habit Tracker Archive</summary><p style="margin:8px 0"><a href="./2026.html">Open full 2026 dashboard</a></p><iframe title="2026 habit tracker archive" src="./2026.html" loading="lazy" style="width:100%;height:1500px;border:0"></iframe></details></main>
 
 <script>
 const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -141,8 +141,8 @@ function monthlyStatus(h,data) {
   const n=monthlyStreak(h,data);
   return n ? `🔥 ${n} month${n===1?"":"s"}` : "";
 }
-function monthlyComplete(h,m) {
-  const ym=`2026-${String(m).padStart(2,"0")}`;
+function monthlyComplete(h,m,year) {
+  const ym=`${year}-${String(m).padStart(2,"0")}`;
   if(h.frequency==="twice-monthly") {
     const p=new Set(h.completedPeriods||[]);
     return p.has(ym+"-A") && p.has(ym+"-B");
@@ -217,6 +217,7 @@ function trackingSummary(h,data) {
     return entries.length ? entries.length+"x · "+total.toFixed(2)+" this month" : "No entries yet";
   }
   if(h.type==="occurrence") {
+    if(["bowel-movement","water","sleep","nap"].includes(h.id)) return entries.length+" days this month · "+(h.entries||[]).length+" this year";
     const all=(h.entries||[]).filter(e=>e.date).map(e=>e.date).sort();
     if(!all.length) return "No entries yet";
     if(h.id==="shave-body") {
@@ -269,6 +270,7 @@ function trackingSummary(h,data) {
     const upperPct=strengthPct-lowerPct;
     const walksWithMiles=expanded.filter(e=>e.value==="Walk" && Number.isFinite(Number(e.miles)));
     const avgMiles=arr=>arr.length ? (arr.reduce((sum,e)=>sum+Number(e.miles),0)/arr.length).toFixed(2) : "—";
+    if(data.year!==2026) return "Walk "+pct("Walk")+"% · Avg "+avgMiles(walksWithMiles)+" mi<br>Strength "+strengthPct+"% · Spin "+pct("Spin")+"% · Run "+pct("Run")+"%";
     const augWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-08"));
     const sepWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-09"));
     const octWalks=walksWithMiles.filter(e=>e.date.startsWith("2026-10"));
@@ -282,10 +284,22 @@ function trackingDates(h) {
   return new Set((h.entries||[]).map(e=>e.date).filter(Boolean));
 }
 
+function renderRatings(data) {
+ const colors=["#eceae5","#ff3653","#ffa28f","#fff89c","#bce4c2","#7db787"];
+ const grid=document.getElementById("ratings"); grid.innerHTML="";
+ const ratings=data.dayRatings||{};
+ const add=(label,color,title)=>{const el=document.createElement("span");el.textContent=label;if(color){el.style.background=color;el.style.height="15px";el.style.borderRadius="2px";}if(title)el.title=title;grid.appendChild(el);};
+ add(""); MONTHS.forEach(m=>add(m));
+ for(let day=1;day<=31;day++){add(day);for(let m=1;m<=12;m++){if(day>daysInMonth(data.year,m)){add("");continue;}const date=isoDate(data.year,m,day);const n=Number(ratings[date])||0;add("",colors[n]||colors[0],date+": "+(n?n+" stars":"Pending"));}}
+ const vals=Object.entries(ratings).filter(([date,n])=>date.startsWith(String(data.year))&&Number.isInteger(n)&&n>=1&&n<=5).map(x=>x[1]);
+ document.getElementById("ratingStats").textContent=vals.length?"Annual average: "+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2)+" / 5 · "+vals.filter(n=>n===5).length+" five-star days · "+vals.length+" rated":"No days rated yet";
+ const legend=document.getElementById("ratingLegend");legend.innerHTML=colors.map((c,i)=>'<span><i style="background:'+c+'"></i>'+ (i?i+" ★":"Pending")+'</span>').join("");
+}
 async function render() {
   const res = await fetch("./data.json?ts="+Date.now(), {cache:"no-store"});
   if(!res.ok) throw new Error("Could not load data.json");
   const data = await res.json();
+  for(const item of data.trackingItems||[]) { item.entries=(item.entries||[]).filter(e=>e.date.startsWith(String(data.year))); item.startDate=[item.startDate,`${data.year}-01-01`].sort().pop(); }
   const year = data.year;
   const asOf=parseISO(data.lastUpdated);
   const todayISO=easternTodayISO();
@@ -321,7 +335,7 @@ async function render() {
     el.style.gridColumn=`${col} / span ${n}`;
     const c=data.monthColors[String(m).padStart(2,"0")] || FALLBACK;
     el.style.background=c;
-    el.style.color=(m===5)?"#443f2e":"#fff";
+    el.style.color=(m===1||m===5)?"#443f2e":"#fff";
     el.style.opacity=data.monthColors[String(m).padStart(2,"0")] ? "1" : ".35";
     el.textContent=MONTHS[m-1];
     bar.appendChild(el); col+=n;
@@ -437,7 +451,7 @@ async function render() {
         const half=d<=15?"A":"B";
         if(p.has(ym+"-"+half)) cell.style.background=data.monthColors[String(m).padStart(2,"0")] || FALLBACK;
         else if(ym > data.lastUpdated.slice(0,7)) cell.classList.add("future");
-      } else if(monthlyComplete(h,m)) cell.style.background=data.monthColors[String(m).padStart(2,"0")] || FALLBACK;
+      } else if(monthlyComplete(h,m,year)) cell.style.background=data.monthColors[String(m).padStart(2,"0")] || FALLBACK;
       else if(ym > data.lastUpdated.slice(0,7)) cell.classList.add("future");
       row.appendChild(cell);
     }
@@ -478,6 +492,7 @@ async function render() {
     }
   }
 
+  renderRatings(data);
   const legend=document.getElementById("legend"); legend.innerHTML="";
   for(let m=1;m<=12;m++) {
     const c=data.monthColors[String(m).padStart(2,"0")];
