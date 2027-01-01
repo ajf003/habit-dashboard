@@ -2208,6 +2208,14 @@
         "2026-12-25",
         "2026-12-30"
       ]
+    },
+    {
+      "id": "brush-floss",
+      "name": "Brush & Floss",
+      "startDate": "2027-01-01",
+      "completeThrough": null,
+      "completedDates": [],
+      "missedDates": []
     }
   ],
   "monthlyHabits": [
@@ -2343,7 +2351,8 @@
         "2026-05",
         "2026-06",
         "2026-12"
-      ]
+      ],
+      "completedDates": []
     },
     {
       "id": "massage",
@@ -2709,6 +2718,15 @@
         "2027-12-08",
         "2027-12-25"
       ]
+    },
+    {
+      "id": "exfoliate-body",
+      "name": "Exfoliate Body",
+      "targetPerWeek": 1,
+      "weekStartsOn": "sunday",
+      "startDate": "2027-01-01",
+      "completedDates": [],
+      "missedDates": []
     }
   ],
   "trackingItems": [
@@ -6112,5 +6130,21 @@
       "reportedDates": []
     }
   ],
-  "dayRatings": {}
+  "dayRatings": {},
+  "focusMonths": {
+    "2027-01": {
+      "daily": [
+        "water",
+        "daily-vitamins",
+        "brush-floss"
+      ],
+      "weekly": [
+        "exfoliate-body",
+        "watched-movie"
+      ],
+      "monthly": [
+        "read-one-book"
+      ]
+    }
+  }
 }
