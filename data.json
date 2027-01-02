@@ -223,10 +223,10 @@
       "name": "Pray",
       "startDate": "2027-01-01",
       "completeThrough": null,
-      "completedDates": [],
-      "missedDates": [
+      "completedDates": [
         "2027-01-01"
-      ]
+      ],
+      "missedDates": []
     },
     {
       "id": "no-pop",
